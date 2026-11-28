@@ -1,3 +1,4 @@
+
 ---
 name: plan-spec
 description: Drafts an implementation plan before writing code. Use when starting a new feature, refactor, or multi-file change.
