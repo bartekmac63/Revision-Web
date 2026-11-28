@@ -1,0 +1,124 @@
+// Prisma 6 schema for All-in-One A-Level Maths Revision Hub
+// SQLite: enum fields stored as String, validated in src/lib/constants.ts
+// binaryTargets covers: local Windows/macOS, Docker node:20-alpine AMD64, Oracle Cloud ARM64 (Ampere)
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// --- ExamBoard ---
+// code: one of EXAM_BOARD_CODES ("AQA" | "EDEXCEL" | "OCR_A" | "OCR_MEI")
+model ExamBoard {
+  id       Int       @id @default(autoincrement())
+  code     String    @unique
+  name     String
+  topics   Topic[]
+  textbooks Textbook[]
+}
+
+// --- Topic ---
+// module:     one of TOPIC_MODULES    ("PURE" | "STATS" | "MECHANICS" | "FURTHER")
+// year:       one of TOPIC_YEARS      ("AS" | "A2")
+// difficulty: one of TOPIC_DIFFICULTIES ("FOUNDATION" | "INTERMEDIATE" | "CHALLENGE")
+// slug is globally unique and board-prefixed (e.g. "aqa-as-differentiation")
+model Topic {
+  id            Int               @id @default(autoincrement())
+  examBoardId   Int
+  examBoard     ExamBoard         @relation(fields: [examBoardId], references: [id])
+  module        String
+  year          String
+  orderIndex    Int
+  slug          String            @unique
+  title         String
+  difficulty    String
+  notesMarkdown String            @default("")
+  progress      TopicProgress?
+  resources     Resource[]
+  chapters      TextbookChapter[]
+  questions     Question[]
+
+  @@index([examBoardId, module, year, orderIndex])
+}
+
+// --- TopicProgress ---
+// status: one of MASTERY_STATUSES ("NOT_STARTED" | "STRUGGLING" | "CONFIDENT" | "MASTERED")
+model TopicProgress {
+  topicId       Int       @id
+  topic         Topic     @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  status        String    @default("NOT_STARTED")
+  lastRevisedAt DateTime?
+  notes         String?
+}
+
+// --- Resource ---
+// type:       one of RESOURCE_TYPES   ("VIDEO" | "NOTES_PDF" | "EXAM_QUESTIONS_PDF" | "MARK_SCHEME_PDF" | "SOLUTION_BANK" | "PAST_PAPER")
+// sourceName: one of RESOURCE_SOURCES ("PMT" | "MathsGenie" | "ALevelMathsRevision" | "Local")
+// localFilePath: relative to STORAGE_DIR (never hardcoded OS path)
+model Resource {
+  id            Int    @id @default(autoincrement())
+  topicId       Int
+  topic         Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  title         String
+  type          String
+  sourceName    String
+  localFilePath String?
+  externalUrl   String?
+  year          Int?
+}
+
+// --- Textbook ---
+// filePath: relative to TEXTBOOKS_DIR (never hardcoded OS path)
+model Textbook {
+  id          Int               @id @default(autoincrement())
+  title       String
+  examBoardId Int
+  examBoard   ExamBoard         @relation(fields: [examBoardId], references: [id])
+  module      String
+  filePath    String
+  coverColor  String?
+  chapters    TextbookChapter[]
+}
+
+// --- TextbookChapter ---
+model TextbookChapter {
+  id            Int      @id @default(autoincrement())
+  textbookId    Int
+  textbook      Textbook @relation(fields: [textbookId], references: [id], onDelete: Cascade)
+  topicId       Int
+  topic         Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  chapterNumber Int
+  title         String
+  startPage     Int
+  endPage       Int?
+}
+
+// --- Question ---
+// difficulty: Int 1-5 (validated in src/lib/constants.ts)
+// source:     one of QUESTION_SOURCES ("BANK" | "AI_GEMINI")
+model Question {
+  id               Int     @id @default(autoincrement())
+  topicId          Int
+  topic            Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  difficulty       Int
+  marks            Int
+  promptLatex      String
+  markSchemeLatex  String
+  hintsJson        String  @default("[]")
+  source           String
+  isFlagged        Boolean @default(false)
+}
+
+// --- Worksheet ---
+model Worksheet {
+  id              Int      @id @default(autoincrement())
+  title           String
+  createdAt       DateTime @default(now())
+  configJson      String
+  questionIdsJson String
+}
