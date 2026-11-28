@@ -22,6 +22,6 @@ A private, self-hosted Next.js (App Router) revision platform combining a MathsG
 - When building or implementing features, read `.agents/agents/` and define/use those roles via `define_subagent` / `invoke_subagent`: `planner` (thinking high / `pro`), `implementer` (medium / `inherit`), and `reviewer` (high / `pro`).
 
 ## Definition of done
-- `npx tsc --noEmit`, `npm run lint`, `npm test`, and `npm run build` are all green.
+- `npm run check` (`tsc --noEmit`, `npm run lint`, `npm test`, and `npm run build`) is green.
 - No leftover `TODO`s or hardcoded secrets (`GEMINI_API_KEY`, `SITE_PASSWORD` in `.env.example` only).
 - Diff reviewed against the implementation plan.
