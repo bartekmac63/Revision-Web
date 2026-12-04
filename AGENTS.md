@@ -11,7 +11,7 @@ A private, self-hosted Next.js (App Router) revision platform combining a MathsG
 
 ## Conventions
 - **Stack & Structure**: Next.js App Router (`src/app`), TypeScript, Tailwind CSS, SQLite + Prisma (`prisma/schema.prisma`), KaTeX (`remark-math` + `rehype-katex`), `@google/genai`.
-- **Security & Path Safety**: Gate all routes and `/api/files/*` behind `src/middleware.ts` (`SITE_PASSWORD`). Strictly resolve `/api/files/[...path]` inside `./storage/` and reject traversal (`..`) with `403`.
+- **Security & Path Safety**: Gate all routes and `/api/files/*` behind `src/proxy.ts` (`SITE_PASSWORD`). Strictly resolve `/api/files/[...path]` inside `./storage/` and reject traversal (`..`) with `403`.
 - **AI & LaTeX Integrity**: `/api/questions/generate` must enforce structured JSON schemas (`promptLatex`, `marks`, `markSchemeLatex` with `M1/A1/B1` steps, `hints`) so KaTeX never breaks; prevent print page-breaks inside equations on `/worksheets/[id]/print`.
 - **Scraping Ethics**: Scrapers in `scripts/ingest/` must obey `robots.txt`, rate-limit requests, never bypass auth/paywalls, and record source attribution shown in the UI footer.
 - **Portability**: Keep `output: 'standalone'` in `next.config` and avoid native dependencies incompatible with multi-arch `node:20-alpine` (ARM64 Oracle Free Tier & AMD64).
