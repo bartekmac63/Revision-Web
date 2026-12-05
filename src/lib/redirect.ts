@@ -29,3 +29,11 @@ export function sanitizeRedirectTarget(
   }
   return target;
 }
+
+export function redirectToLoginOnUnauthorized(response: Response): boolean {
+  if (response.status !== 401) return false;
+
+  const { pathname, search } = window.location;
+  window.location.replace(`/login?next=${encodeURIComponent(pathname + search)}`);
+  return true;
+}

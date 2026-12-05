@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { NextRequest } from "next/server";
 import { GET as fileGet, HEAD as fileHead } from "@/app/api/files/[...path]/route";
+import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 import { parseByteRange } from "@/lib/files";
 
 let tmpRoot: string;
@@ -16,6 +17,7 @@ let prevTextbooksDir: string | undefined;
 const SAMPLE_CONTENT = "0123456789ABCDEF"; // 16 bytes
 
 beforeAll(() => {
+  vi.stubEnv("SITE_PASSWORD", undefined);
   tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "revision-web-files-api-"));
   storageDir = path.join(tmpRoot, "storage");
   externalTextbooksDir = path.join(tmpRoot, "external-textbooks");
@@ -26,12 +28,14 @@ beforeAll(() => {
 
   fs.writeFileSync(path.join(externalTextbooksDir, "pure-y1.pdf"), SAMPLE_CONTENT);
   fs.writeFileSync(path.join(externalTextbooksDir, "empty.pdf"), "");
+  fs.writeFileSync(path.join(externalTextbooksDir, "100% complete.pdf"), SAMPLE_CONTENT);
   fs.writeFileSync(path.join(externalTextbooksDir, "xss.html"), "<script>alert(1)</script>");
   fs.writeFileSync(path.join(resourcesDir, "notes.pdf"), "PDF-NOTES-DATA");
 
   outsideFile = path.join(tmpRoot, "secret.pdf");
   fs.writeFileSync(outsideFile, "SECRET-OUTSIDE");
   fs.symlinkSync(outsideFile, path.join(externalTextbooksDir, "escape-link.pdf"));
+  fs.symlinkSync(resourcesDir, path.join(externalTextbooksDir, "linked-directory"), "dir");
 
   prevStorageDir = process.env.STORAGE_DIR;
   prevTextbooksDir = process.env.TEXTBOOKS_DIR;
@@ -40,6 +44,7 @@ beforeAll(() => {
 });
 
 afterAll(() => {
+  vi.unstubAllEnvs();
   if (prevStorageDir === undefined) delete process.env.STORAGE_DIR;
   else process.env.STORAGE_DIR = prevStorageDir;
 
@@ -89,6 +94,15 @@ describe("/api/files/[...path] security & auth", () => {
     try {
       const res = await callFileGet(["textbooks", "pure-y1.pdf"]);
       expect(res.status).toBe(401);
+      const unauthorizedHead = await callFileHead(["textbooks", "pure-y1.pdf"]);
+      expect(unauthorizedHead.status).toBe(401);
+      expect(await unauthorizedHead.text()).toBe("");
+
+      const authorized = await callFileGet(["textbooks", "pure-y1.pdf"], {
+        cookie: `${SESSION_COOKIE_NAME}=${createSessionToken()}`,
+      });
+      expect(authorized.status).toBe(200);
+      expect(await authorized.text()).toBe(SAMPLE_CONTENT);
     } finally {
       if (prev === undefined) delete process.env.SITE_PASSWORD;
       else process.env.SITE_PASSWORD = prev;
@@ -102,6 +116,8 @@ describe("/api/files/[...path] security & auth", () => {
     expect((await callFileGet(["textbooks", "pure-y1.pdf%00.png"])).status).toBe(403);
     expect((await callFileGet(["prisma", "data", "dev.db"])).status).toBe(403);
     expect((await callFileGet(["textbooks", "escape-link.pdf"])).status).toBe(403);
+    expect((await callFileGet(["textbooks", "linked-directory", "notes.pdf"])).status)
+      .toBe(403);
     expect((await callFileGet(["textbooks", "xss.html"])).status).toBe(403);
     expect((await callFileGet(["resources", "pmt"])).status).toBe(403);
   });
@@ -129,10 +145,19 @@ describe("/api/files/[...path] streaming & HTTP Range support", () => {
   });
 
   it("supports HEAD without body", async () => {
-    const res = await callFileHead(["textbooks", "pure-y1.pdf"]);
+    const res = await callFileHead(["textbooks", "pure-y1.pdf"], { range: "bytes=0-4" });
     expect(res.status).toBe(200);
     expect(res.headers.get("content-length")).toBe("16");
     expect(await res.text()).toBe("");
+  });
+
+  it("serves encoded filenames from Next.js decoded route params", async () => {
+    const request = new NextRequest("http://localhost:3000/api/files/textbooks/100%25%20complete.pdf");
+    const res = await fileGet(request, {
+      params: Promise.resolve({ path: ["textbooks", "100% complete.pdf"] }),
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe(SAMPLE_CONTENT);
   });
 
   it("serves 206 Partial Content for valid Range headers and 416 for unsatisfiable ranges", async () => {

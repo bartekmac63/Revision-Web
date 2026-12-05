@@ -75,7 +75,7 @@ describe("curriculum-data invariants", () => {
       expect(isTopicYear(topic.year)).toBe(true);
       expect(isTopicDifficulty(topic.difficulty)).toBe(true);
       expect(topic.slug.startsWith(`${topic.boardCode.toLowerCase()}-`)).toBe(true);
-      expect(topic.notesMarkdown.trim().length).toBeGreaterThan(20);
+      expect(topic.title.trim()).not.toBe("");
 
       expect(seenSlugs.has(topic.slug)).toBe(false);
       seenSlugs.add(topic.slug);

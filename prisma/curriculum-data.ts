@@ -18,7 +18,6 @@ export interface SeedTopicInput {
   slug: string;
   title: string;
   difficulty: TopicDifficulty;
-  notesMarkdown: string;
 }
 
 export interface SeedQuestionInput {
@@ -37,7 +36,6 @@ export const EXAM_BOARDS_SEED: readonly SeedExamBoardInput[] = [
 
 type TopicTemplate = Omit<SeedTopicInput, "boardCode" | "slug"> & {
   slugSuffix: string;
-  boardNote?: Partial<Record<ExamBoardCode, string>>;
 };
 
 const CURRICULUM_TEMPLATES: readonly TopicTemplate[] = [
@@ -51,15 +49,6 @@ const CURRICULUM_TEMPLATES: readonly TopicTemplate[] = [
     slugSuffix: "as-algebra-and-quadratics",
     title: "Proof, Algebra & Quadratics",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### Key Concepts
-- **Indices & Surds**: $a^m \\times a^n = a^{m+n}$, $(a^m)^n = a^{mn}$, and rationalising denominators using conjugates $a \\pm \\sqrt{b}$.
-- **Discriminant**: For $ax^2 + bx + c = 0$, $\\Delta = b^2 - 4ac$:
-  - $\\Delta > 0$: two distinct real roots
-  - $\\Delta = 0$: one repeated root (tangent)
-  - $\\Delta < 0$: no real roots
-- **Completing the Square**:
-$$ax^2 + bx + c = a\\left(x + \\frac{b}{2a}\\right)^2 + \\left(c - \\frac{b^2}{4a}\\right)$$
-- **Proof**: Direct deduction, exhaustion, and disproof by counter-example.`,
   },
   {
     module: "PURE",
@@ -68,13 +57,6 @@ $$ax^2 + bx + c = a\\left(x + \\frac{b}{2a}\\right)^2 + \\left(c - \\frac{b^2}{4
     slugSuffix: "as-coordinate-geometry",
     title: "Coordinate Geometry & Circles",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### Key Formulas
-- **Gradient & Straight Lines**: $m = \\frac{y_2 - y_1}{x_2 - x_1}$, $y - y_1 = m(x - x_1)$. Perpendicular lines satisfy $m_1 m_2 = -1$.
-- **Distance & Midpoint**:
-$$d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}, \\qquad M = \\left(\\frac{x_1+x_2}{2}, \\frac{y_1+y_2}{2}\\right)$$
-- **Circle Equation**: Centre $(a, b)$ and radius $r$:
-$$(x - a)^2 + (y - b)^2 = r^2$$
-- **Circle Theorems**: The angle in a semicircle is $90^\\circ$, and a tangent is perpendicular to the radius at the point of contact.`,
   },
   {
     module: "PURE",
@@ -83,12 +65,6 @@ $$(x - a)^2 + (y - b)^2 = r^2$$
     slugSuffix: "as-binomial-expansion",
     title: "Binomial Expansion",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### Positive Integer Powers
-For $n \\in \\mathbb{Z}^+$:
-$$(a + b)^n = \\sum_{r=0}^{n} \\binom{n}{r} a^{n-r} b^r, \\qquad \\binom{n}{r} = \\frac{n!}{r!(n-r)!}$$
-- For $(1 + x)^n$:
-$$(1 + x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\frac{n(n-1)(n-2)}{3!}x^3 + \\cdots + x^n$$
-- Use small-value substitutions such as $x = 0.01$ to obtain numerical approximations.`,
   },
   {
     module: "PURE",
@@ -97,13 +73,6 @@ $$(1 + x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\frac{n(n-1)(n-2)}{3!}x^3 + \\cd
     slugSuffix: "as-trigonometry",
     title: "Trigonometry & Identities",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Core Rules & Identities
-- **Sine & Cosine Rules**:
-$$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C}, \\qquad a^2 = b^2 + c^2 - 2bc\\cos A$$
-- **Area of a Triangle**: $\\text{Area} = \\frac{1}{2}ab\\sin C$.
-- **Fundamental Identities**:
-$$\\tan\\theta \\equiv \\frac{\\sin\\theta}{\\cos\\theta}, \\qquad \\sin^2\\theta + \\cos^2\\theta \\equiv 1$$
-- Always check the required interval (e.g. $0^\\circ \\le \\theta < 360^\\circ$) using CAST diagrams or trig graphs.`,
   },
   {
     module: "PURE",
@@ -112,12 +81,6 @@ $$\\tan\\theta \\equiv \\frac{\\sin\\theta}{\\cos\\theta}, \\qquad \\sin^2\\thet
     slugSuffix: "as-exponentials-and-logarithms",
     title: "Exponentials & Logarithms",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Laws & Growth Models
-- **Inverse Relationship**: $y = a^x \\iff x = \\log_a y$ ($a > 0, a \\ne 1, y > 0$).
-- **Logarithm Laws**:
-$$\\log_a(xy) = \\log_a x + \\log_a y, \\quad \\log_a\\!\\left(\\frac{x}{y}\\right) = \\log_a x - \\log_a y, \\quad \\log_a(x^k) = k\\log_a x$$
-- **Natural Exponential & Log**: $\\frac{\\mathrm{d}}{\\mathrm{d}x}(e^{kx}) = ke^{kx}$ and $\\ln(e^x) = x$.
-- **Linearising Data**: $y = ax^n \\implies \\ln y = \\ln a + n\\ln x$; $y = ab^x \\implies \\ln y = \\ln a + (\\ln b)x$.`,
   },
   {
     module: "PURE",
@@ -126,12 +89,6 @@ $$\\log_a(xy) = \\log_a x + \\log_a y, \\quad \\log_a\\!\\left(\\frac{x}{y}\\rig
     slugSuffix: "as-differentiation",
     title: "Differentiation",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### First Principles & Power Rule
-- **Differentiation from First Principles**:
-$$f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$
-- **Power Rule**: $\\frac{\\mathrm{d}}{\\mathrm{d}x}(ax^n) = anx^{n-1}$.
-- **Tangents & Normals**: At $(x_0, y_0)$, tangent gradient is $m_T = f'(x_0)$ and normal gradient is $m_N = -\\frac{1}{f'(x_0)}$.
-- **Stationary Points**: Occur where $f'(x) = 0$; classified by $f''(x) > 0$ (local minimum) or $f''(x) < 0$ (local maximum).`,
   },
   {
     module: "PURE",
@@ -140,12 +97,6 @@ $$f'(x) = \\lim_{h \\to 0} \\frac{f(x+h) - f(x)}{h}$$
     slugSuffix: "as-integration",
     title: "Integration",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Indefinite & Definite Integrals
-- **Reverse Power Rule**: For $n \\ne -1$,
-$$\\int x^n\\,\\mathrm{d}x = \\frac{x^{n+1}}{n+1} + c$$
-- **Definite Integral & Area**:
-$$\\int_a^b f(x)\\,\\mathrm{d}x = \\big[F(x)\\big]_a^b = F(b) - F(a)$$
-- Areas below the $x$-axis give negative definite integrals; split integrals at roots when calculating total bounded area.`,
   },
   {
     module: "PURE",
@@ -154,11 +105,6 @@ $$\\int_a^b f(x)\\,\\mathrm{d}x = \\big[F(x)\\big]_a^b = F(b) - F(a)$$
     slugSuffix: "as-vectors",
     title: "2D Vectors",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### Vector Algebra in 2D
-- Write vectors in component form $\\mathbf{a} = a_1\\mathbf{i} + a_2\\mathbf{j} = \\begin{pmatrix} a_1 \\\\ a_2 \\end{pmatrix}$.
-- **Magnitude & Unit Vector**:
-$$|\\mathbf{a}| = \\sqrt{a_1^2 + a_2^2}, \\qquad \\hat{\\mathbf{a}} = \\frac{\\mathbf{a}}{|\\mathbf{a}|}$$
-- **Position Vectors**: $\\overrightarrow{AB} = \\mathbf{b} - \\mathbf{a}$. Parallel vectors satisfy $\\mathbf{u} = \\lambda\\mathbf{v}$.`,
   },
 
   // =========================================================================
@@ -171,12 +117,6 @@ $$|\\mathbf{a}| = \\sqrt{a_1^2 + a_2^2}, \\qquad \\hat{\\mathbf{a}} = \\frac{\\m
     slugSuffix: "a2-algebra-and-partial-fractions",
     title: "Proof, Partial Fractions & General Binomial",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Algebraic Fractions & Rational Powers
-- **Proof by Contradiction**: Assume the negation, deduce a logical contradiction (e.g. irrationality of $\\sqrt{2}$, infinitude of primes).
-- **Partial Fractions**: Decompose proper rational functions (divide first if improper):
-$$\\frac{px + q}{(x - a)(x - b)} = \\frac{A}{x - a} + \\frac{B}{x - b}, \\qquad \\frac{px^2 + qx + r}{(x-a)(x-b)^2} = \\frac{A}{x-a} + \\frac{B}{x-b} + \\frac{C}{(x-b)^2}$$
-- **General Binomial**: For any $n \\in \\mathbb{Q}$ and $|x| < 1$:
-$$(1 + x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\frac{n(n-1)(n-2)}{3!}x^3 + \\cdots$$`,
   },
   {
     module: "PURE",
@@ -185,10 +125,6 @@ $$(1 + x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\frac{n(n-1)(n-2)}{3!}x^3 + \\cd
     slugSuffix: "a2-functions-and-modulus",
     title: "Functions & Modulus",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Mappings, Inverses & Modulus Graphs
-- **Domain & Range**: A function $f: A \\to B$ has an inverse $f^{-1}$ if and only if $f$ is one-to-one; graphs of $f$ and $f^{-1}$ reflect in $y = x$.
-- **Composite Functions**: $(fg)(x) = f(g(x))$; requires $\\text{range}(g) \\subseteq \\text{domain}(f)$.
-- **Modulus Function**: $|x| = x$ for $x \\ge 0$ and $-x$ for $x < 0$. Solve $|ax + b| = |cx + d|$ by sketching both graphs or squaring.`,
   },
   {
     module: "PURE",
@@ -197,12 +133,6 @@ $$(1 + x)^n = 1 + nx + \\frac{n(n-1)}{2!}x^2 + \\frac{n(n-1)(n-2)}{3!}x^3 + \\cd
     slugSuffix: "a2-sequences-and-series",
     title: "Sequences & Series",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Arithmetic & Geometric Progressions
-- **Arithmetic**: $u_n = a + (n-1)d$ and
-$$S_n = \\frac{n}{2}\\big(2a + (n-1)d\\big) = \\frac{n}{2}(a + l)$$
-- **Geometric**: $u_n = ar^{n-1}$ and
-$$S_n = \\frac{a(1 - r^n)}{1 - r} \\quad (r \\ne 1), \\qquad S_\\infty = \\frac{a}{1 - r} \\quad (|r| < 1)$$
-- Use $\\sum$-notation and recurrence relations $u_{n+1} = f(u_n)$ to test for convergence or periodicity.`,
   },
   {
     module: "PURE",
@@ -211,12 +141,6 @@ $$S_n = \\frac{a(1 - r^n)}{1 - r} \\quad (r \\ne 1), \\qquad S_\\infty = \\frac{
     slugSuffix: "a2-trigonometry-advanced",
     title: "Radians & Advanced Trigonometry",
     difficulty: "CHALLENGE",
-    notesMarkdown: `### Radians, Small Angles & Addition Formulae
-- **Arc & Sector (radians)**: $l = r\\theta$, $A = \\frac{1}{2}r^2\\theta$. Small angle approximations: $\\sin\\theta \\approx \\theta$, $\\cos\\theta \\approx 1 - \\frac{\\theta^2}{2}$, $\\tan\\theta \\approx \\theta$.
-- **Reciprocal Identities**: $1 + \\tan^2\\theta \\equiv \\sec^2\\theta$, $1 + \\cot^2\\theta \\equiv \\csc^2\\theta$.
-- **Compound & Double Angles**:
-$$\\sin(A \\pm B) = \\sin A\\cos B \\pm \\cos A\\sin B, \\qquad \\cos(A \\pm B) = \\cos A\\cos B \\mp \\sin A\\sin B$$
-- **Harmonic Form**: Express $a\\cos\\theta + b\\sin\\theta = R\\cos(\\theta \\mp \\alpha)$ with $R = \\sqrt{a^2 + b^2}$.`,
   },
   {
     module: "PURE",
@@ -225,11 +149,6 @@ $$\\sin(A \\pm B) = \\sin A\\cos B \\pm \\cos A\\sin B, \\qquad \\cos(A \\pm B) 
     slugSuffix: "a2-differentiation-advanced",
     title: "Advanced Differentiation & Parametric Curves",
     difficulty: "CHALLENGE",
-    notesMarkdown: `### Calculus Rules & Curve Analysis
-- **Standard Derivatives**: $\\frac{\\mathrm{d}}{\\mathrm{d}x}(\\sin x) = \\cos x$, $\\frac{\\mathrm{d}}{\\mathrm{d}x}(\\cos x) = -\\sin x$, $\\frac{\\mathrm{d}}{\\mathrm{d}x}(\\ln x) = \\frac{1}{x}$, $\\frac{\\mathrm{d}}{\\mathrm{d}x}(a^x) = a^x \\ln a$.
-- **Chain, Product & Quotient Rules**:
-$$\\frac{\\mathrm{d}}{\\mathrm{d}x}(uv) = u\\frac{\\mathrm{d}v}{\\mathrm{d}x} + v\\frac{\\mathrm{d}u}{\\mathrm{d}x}, \\qquad \\frac{\\mathrm{d}}{\\mathrm{d}x}\\left(\\frac{u}{v}\\right) = \\frac{v\\frac{\\mathrm{d}u}{\\mathrm{d}x} - u\\frac{\\mathrm{d}v}{\\mathrm{d}x}}{v^2}$$
-- **Parametric & Implicit**: $\\frac{\\mathrm{d}y}{\\mathrm{d}x} = \\frac{\\mathrm{d}y/\\mathrm{d}t}{\\mathrm{d}x/\\mathrm{d}t}$ and $\\frac{\\mathrm{d}}{\\mathrm{d}x}(f(y)) = f'(y)\\frac{\\mathrm{d}y}{\\mathrm{d}x}$. Concavity is governed by $f''(x)$.`,
   },
   {
     module: "PURE",
@@ -238,12 +157,6 @@ $$\\frac{\\mathrm{d}}{\\mathrm{d}x}(uv) = u\\frac{\\mathrm{d}v}{\\mathrm{d}x} + 
     slugSuffix: "a2-integration-advanced",
     title: "Advanced Integration & Differential Equations",
     difficulty: "CHALLENGE",
-    notesMarkdown: `### Techniques & Differential Equations
-- **Reverse Chain Rule**: $\\int \\frac{f'(x)}{f(x)}\\,\\mathrm{d}x = \\ln|f(x)| + c$.
-- **Integration by Parts**:
-$$\\int u\\frac{\\mathrm{d}v}{\\mathrm{d}x}\\,\\mathrm{d}x = uv - \\int v\\frac{\\mathrm{d}u}{\\mathrm{d}x}\\,\\mathrm{d}x$$
-- **Integration by Substitution** and partial fractions allow integration of rational and trig functions (e.g. $\\sin^2 x = \\frac{1}{2}(1 - \\cos 2x)$).
-- **Separable ODEs**: Separate $\\frac{\\mathrm{d}y}{\\mathrm{d}x} = g(x)h(y)$ into $\\int \\frac{1}{h(y)}\\,\\mathrm{d}y = \\int g(x)\\,\\mathrm{d}x$.`,
   },
   {
     module: "PURE",
@@ -252,13 +165,6 @@ $$\\int u\\frac{\\mathrm{d}v}{\\mathrm{d}x}\\,\\mathrm{d}x = uv - \\int v\\frac{
     slugSuffix: "a2-numerical-methods-and-vectors",
     title: "Numerical Methods & 3D Vectors",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Root Finding, Trapezium Rule & 3D Vectors
-- **Change of Sign & Fixed-Point Iteration**: $x_{n+1} = g(x_n)$ converges near root $\\alpha$ when $|g'(\\alpha)| < 1$.
-- **Newton-Raphson**:
-$$x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}$$
-- **Trapezium Rule**:
-$$\\int_a^b y\\,\\mathrm{d}x \\approx \\frac{h}{2}\\big(y_0 + 2(y_1 + y_2 + \\cdots + y_{n-1}) + y_n\\big), \\quad h = \\frac{b-a}{n}$$
-- **3D Vectors**: $|\\mathbf{a}| = \\sqrt{x^2 + y^2 + z^2}$ and direction cosines $\\cos\\alpha = \\frac{x}{|\\mathbf{a}|}$.`,
   },
 
   // =========================================================================
@@ -271,15 +177,6 @@ $$\\int_a^b y\\,\\mathrm{d}x \\approx \\frac{h}{2}\\big(y_0 + 2(y_1 + y_2 + \\cd
     slugSuffix: "as-sampling-and-data",
     title: "Sampling & Data Presentation",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### Sampling Methods & Summary Statistics
-- **Sampling**: Simple random, systematic, stratified ($n_i = \\frac{N_i}{N}n$), quota, and opportunity sampling; understand bias and Large Data Set cleaning.
-- **Mean & Standard Deviation**:
-$$\\bar{x} = \\frac{\\sum x}{n}, \\qquad \\sigma = \\sqrt{\\frac{\\sum x^2}{n} - \\bar{x}^2}$$
-- **Outliers & Histograms**: Frequency density $= \\frac{\\text{frequency}}{\\text{class width}}$; outlier rules such as $Q_1 - 1.5\\text{IQR}$ and $Q_3 + 1.5\\text{IQR}$.`,
-    boardNote: {
-      AQA: "\n- **AQA 7357 Context**: Be familiar with the AQA Large Data Set (transport/car emissions data).",
-      EDEXCEL: "\n- **Edexcel 9MA0 Context**: Be familiar with the Edexcel Large Data Set (weather station variables & trace values).",
-    },
   },
   {
     module: "STATS",
@@ -288,13 +185,6 @@ $$\\bar{x} = \\frac{\\sum x}{n}, \\qquad \\sigma = \\sqrt{\\frac{\\sum x^2}{n} -
     slugSuffix: "as-probability",
     title: "Probability",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### Fundamental Probability Rules
-- **Addition Rule**:
-$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$
-- **Mutually Exclusive Events**: $P(A \\cap B) = 0 \\implies P(A \\cup B) = P(A) + P(B)$.
-- **Independent Events**:
-$$P(A \\cap B) = P(A)P(B)$$
-- **Discrete Probability Distributions**: $\\sum P(X = x) = 1$, displayed via tables, Venn diagrams, and tree diagrams.`,
   },
   {
     module: "STATS",
@@ -303,13 +193,6 @@ $$P(A \\cap B) = P(A)P(B)$$
     slugSuffix: "as-distributions-and-hypothesis",
     title: "Binomial Distribution & Hypothesis Testing",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Binomial Model & 1-Sample Hypothesis Tests
-- **Binomial Distribution**: $X \\sim B(n, p)$ models $n$ independent trials with constant success probability $p$:
-$$P(X = r) = \\binom{n}{r} p^r (1 - p)^{n-r}$$
-- **Hypothesis Testing**:
-  1. State $H_0: p = p_0$ and $H_1$ (one-tailed $p < p_0$ or $p > p_0$, or two-tailed $p \\ne p_0$).
-  2. Calculate $p$-value or critical region at significance level $\\alpha$ (halve $\\alpha$ per tail for two-tailed tests).
-  3. Conclude in context without overstating proof.`,
   },
 
   // =========================================================================
@@ -322,12 +205,6 @@ $$P(X = r) = \\binom{n}{r} p^r (1 - p)^{n-r}$$
     slugSuffix: "a2-conditional-probability",
     title: "Conditional Probability & Set Notation",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Conditional Events & Tree Diagrams
-- **Conditional Probability Formula**:
-$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\quad (P(B) > 0)$$
-- **Multiplication Rule**: $P(A \\cap B) = P(B)P(A \\mid B)$.
-- **Independence Check**: $A$ and $B$ are independent $\\iff P(A \\mid B) = P(A)$.
-- Use set notation ($A'$, $A \\cup B$, $A \\cap B$) and Venn diagrams to partition sample spaces clearly.`,
   },
   {
     module: "STATS",
@@ -336,12 +213,6 @@ $$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} \\quad (P(B) > 0)$$
     slugSuffix: "a2-normal-and-correlation",
     title: "Normal Distribution & Correlation Hypothesis Testing",
     difficulty: "CHALLENGE",
-    notesMarkdown: `### Normal Model, Sample Means & PMCC Tests
-- **Standardisation**: If $X \\sim N(\\mu, \\sigma^2)$, then
-$$Z = \\frac{X - \\mu}{\\sigma} \\sim N(0, 1)$$
-- **Binomial Approximation**: When $n$ is large and $p$ near $0.5$, $B(n, p) \\approx N(np, np(1-p))$ with continuity correction.
-- **Sample Mean Distribution**: $\\bar{X} \\sim N\\!\\left(\\mu, \\frac{\\sigma^2}{n}\\right)$, test statistic $Z = \\frac{\\bar{X} - \\mu}{\\sigma / \\sqrt{n}}$.
-- **Correlation Hypothesis Test**: Test $H_0: \\rho = 0$ using sample PMCC $r$ against critical tables.`,
   },
 
   // =========================================================================
@@ -354,12 +225,6 @@ $$Z = \\frac{X - \\mu}{\\sigma} \\sim N(0, 1)$$
     slugSuffix: "as-kinematics",
     title: "Kinematics",
     difficulty: "FOUNDATION",
-    notesMarkdown: `### Constant & Variable Acceleration in 1D
-- **SUVAT Equations** (constant acceleration $a$):
-$$v = u + at, \\qquad s = ut + \\frac{1}{2}at^2, \\qquad v^2 = u^2 + 2as, \\qquad s = \\frac{u+v}{2}t$$
-- **Calculus in Kinematics**:
-$$v = \\frac{\\mathrm{d}s}{\\mathrm{d}t}, \\qquad a = \\frac{\\mathrm{d}v}{\\mathrm{d}t} = \\frac{\\mathrm{d}^2 s}{\\mathrm{d}t^2}, \\qquad s = \\int v\\,\\mathrm{d}t$$
-- Take $g = 9.8\\text{ m s}^{-2}$ vertically downwards unless stated otherwise.`,
   },
   {
     module: "MECHANICS",
@@ -368,12 +233,6 @@ $$v = \\frac{\\mathrm{d}s}{\\mathrm{d}t}, \\qquad a = \\frac{\\mathrm{d}v}{\\mat
     slugSuffix: "as-forces-and-newtons-laws",
     title: "Forces & Newton's Laws",
     difficulty: "INTERMEDIATE",
-    notesMarkdown: `### Dynamics & Connected Particles
-- **Newton's Second Law**: $\\mathbf{F}_{\\text{net}} = m\\mathbf{a}$ in vector or component form.
-- **Equilibrium**: Particle remains at rest or constant velocity when $\\sum F_x = 0$ and $\\sum F_y = 0$.
-- **Connected Particles & Pulleys**:
-  - Model light inextensible strings with equal tension $T$ and equal magnitude of acceleration $a$.
-  - Write separate equations of motion for each particle and solve simultaneously.`,
   },
 
   // =========================================================================
@@ -386,12 +245,6 @@ $$v = \\frac{\\mathrm{d}s}{\\mathrm{d}t}, \\qquad a = \\frac{\\mathrm{d}v}{\\mat
     slugSuffix: "a2-moments-and-friction",
     title: "Moments & Friction",
     difficulty: "CHALLENGE",
-    notesMarkdown: `### Rigid Bodies, Moments & Rough Surfaces
-- **Moment of a Force**: $M = Fd\\sin\\theta$ about a pivot, distinguishing clockwise vs anticlockwise.
-- **Rigid Body Equilibrium**: $\\sum F_x = 0$, $\\sum F_y = 0$, and $\\sum M_{\\text{pivot}} = 0$.
-- **Friction & Inclined Planes**:
-$$F \\le \\mu R, \\qquad F_{\\max} = \\mu R \\text{ (limiting equilibrium / sliding)}$$
-- Resolve parallel and perpendicular to an inclined plane at angle $\\theta$: $W_{\\parallel} = mg\\sin\\theta$, $W_{\\perp} = mg\\cos\\theta$.`,
   },
   {
     module: "MECHANICS",
@@ -400,12 +253,6 @@ $$F \\le \\mu R, \\qquad F_{\\max} = \\mu R \\text{ (limiting equilibrium / slid
     slugSuffix: "a2-projectiles-and-kinematics",
     title: "Projectiles & 2D Kinematics",
     difficulty: "CHALLENGE",
-    notesMarkdown: `### Projectiles & Vector Calculus
-- **Projectile Motion**: Launched with speed $U$ at angle $\\alpha$:
-$$x = (U\\cos\\alpha)t, \\qquad y = (U\\sin\\alpha)t - \\frac{1}{2}gt^2$$
-- **Cartesian Trajectory**:
-$$y = x\\tan\\alpha - \\frac{gx^2}{2U^2\\cos^2\\alpha}$$
-- **2D Variable Acceleration**: Differentiate or integrate $\\mathbf{r}(t) = x(t)\\mathbf{i} + y(t)\\mathbf{j}$ component-wise to obtain $\\mathbf{v}(t)$ and $\\mathbf{a}(t)$.`,
   },
 ];
 
@@ -418,7 +265,6 @@ export const TOPICS_SEED: SeedTopicInput[] = EXAM_BOARDS_SEED.flatMap((board) =>
     slug: `${board.code.toLowerCase()}-${tpl.slugSuffix}`,
     title: tpl.title,
     difficulty: tpl.difficulty,
-    notesMarkdown: `${tpl.notesMarkdown}${tpl.boardNote?.[board.code] ?? ""}`,
   })),
 );
 
@@ -613,7 +459,7 @@ export const QUESTIONS_SEED: SeedQuestionInput[] = [
 2. Take moments about $A$: $R_C \\times 4 = 20g(3) + 40g(6)$ (**M1** **A1**).
 3. Solve for $R_C$: $4R_C = 300g \\implies R_C = 75g = 735\\text{ N}$ (**A1**).
 4. Resolve vertically: $R_A + R_C = 20g + 40g = 60g$ (**M1**).
-5. Obtain $R_A = -15g$? Wait—check equilibrium: $R_A = 60g - 75g = -15g$, so plank tilts unless $A$ is held down! Adjusting question check: no, wait—let us revise $AC = 4.5\\text{ m}$ or child at $5\\text{ m}$? Let us check: if $AC = 4\\text{ m}$ and child of mass $10\\text{ kg}$ stands at $B$, $4R_C = 20g(3) + 10g(6) = 120g \\implies R_C = 30g = 294\\text{ N}$ and $R_A = 0\\text{ N}$. Better: child of mass $8\\text{ kg}$ at $B$: $4R_C = 60g + 48g = 108g \\implies R_C = 27g = 264.6\\text{ N}$ and $R_A = 28g - 27g = g = 9.8\\text{ N}$! Let us make the child $10\\text{ kg}$ standing $5\\text{ m}$ from $A$: $4R_C = 60g + 50g = 110g \\implies R_C = 27.5g = 269.5\\text{ N}$ and $R_A = 30g - 27.5g = 2.5g = 24.5\\text{ N}$ (**A1**).`,
+5. This would require $R_A = -15g = -147\\text{ N}$. A simple support cannot pull down, so both reactions cannot satisfy static equilibrium. The plank loses contact at $A$ and starts to tip about $C$ (**A1**).`,
     hints: [
       "The centre of mass of a uniform plank is at its midpoint, 3 m from A.",
       "Take moments about A first to eliminate the reaction at A.",
