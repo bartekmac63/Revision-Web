@@ -1,0 +1,1 @@
+Vendored from [apple-design-skill](https://github.com/dickwu/apple-design-skill) at commit `f3379aca87f2c25ce934a121aefc7c1d2e8b0cdb`. Project metadata makes the skill available on explicit invocation.

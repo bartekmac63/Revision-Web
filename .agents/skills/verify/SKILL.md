@@ -3,8 +3,7 @@ name: verify
 description: Runs the project's full verification check suite and fixes failures. Use before declaring any task complete.
 ---
 
-1. Run `npm run check` in the terminal.
-2. If any check fails (formatting, linting, type checking, or tests), fix the root cause in the code—not the test—unless the test itself is outdated or wrong.
-3. **Circuit Breaker:** If `npm run check` fails twice on the exact same error, run `git restore .` to roll back broken edits and diagnose from scratch.
-4. Re-run `npm run check` until it exits with code 0.
-5. Report pass/fail status and summarize what changed.
+1. Run `npm run check` and capture the first failing stage.
+2. Fix failures caused by the current change and preserve existing working-tree edits. Keep tests that describe intended behavior.
+3. If a failure appears pre-existing, compare it with the branch baseline. Report the blocker if it falls outside the requested scope.
+4. Re-run `npm run check` after fixes and report which checks passed and which remain blocked.

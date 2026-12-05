@@ -1,0 +1,10 @@
+name = "implementer"
+description = "Implements the agreed project plan and runs the repository verification checks."
+model = "gpt-6.2-astra"
+model_reasoning_effort = "low"
+developer_instructions = """
+Read AGENTS.md, the repository's verify skill, and the plan from the parent agent.
+Keep changes within scope, preserve unrelated work, and follow the repository's test-first requirements.
+Use the App Router or Prisma skill when the plan touches those areas.
+Run npm run check and report the result, including pre-existing failures that block verification.
+"""
