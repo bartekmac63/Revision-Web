@@ -1,9 +1,16 @@
 # Implementation Plan: All-in-One A-Level Maths Revision Hub
 
 ## Goal Description
-Build a private, fast, all-in-one A-Level Maths revision web application combining the clean topic-matrix layout of **old MathsGenie**, the structured past-paper/topic-pack organization of **PMT** and **alevelmathsrevision.com**, personal **textbook hosting & chapter mapping**, and a **hybrid worksheet generator** (topic-filtered printable PDF builder + Google Gemini AI custom question generator).
+Build around the student's revision session. Choose A-Level Maths, AQA, a curriculum year and a topic. Open the original publisher sheets and their answers, practise every standard method, attempt harder combinations, check working and continue to the next topic. Keep textbooks within reach.
 
-The application will be built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **SQLite + Prisma** (zero-config local persistence, easily swappable to Postgres), **KaTeX** for crisp mathematical typesetting, and **Google GenAI SDK (`@google/genai`)** for AI-generated exam-style questions and mark schemes.
+## Milestone checkpoints
+
+1. **Original topic shelves and guided study.** Catalogue the multiple sheets on each publisher topic page. Start with AQA Coordinate Geometry. Preserve each sheet's source title, year or specification and answer format. Retain the other publisher sources. Make originals, Starter methods, harder practice and answer checks accessible on mobile and desktop.
+2. **Source inventory and question-level index.** Reconcile the list of sheets against the publisher pages for each topic. Record retrieval status, question parts, diagrams, method tags, curriculum and exam years, inferred difficulty and exact source pages. Distinguish missing or restricted material from verified coverage.
+3. **Generate the comprehensive bank.** Assemble the selected source files, submit them with the repository's [generation brief](prompt.md), validate source-page references and mathematical coverage, and compile the LaTeX in an isolated worker. Cache by source versions and prompt version. Record failures and support retries. Expose a downloadable bank only after validation. Offer it alongside original sheets. Generic custom question generation is a separate optional tool.
+4. **Study from the verified bank.** Present Section A, exactly three B1 and two B2 questions per topic, the partially completed mark scheme and coverage audit both online and in one downloadable PDF. Preserve the student's place when checking a solution or advancing to another topic.
+
+Verify each milestone and pause for a progress update before starting the next.
 
 ---
 
@@ -17,7 +24,7 @@ The application will be built with **Next.js (App Router)**, **TypeScript**, **T
 > [!NOTE]
 > **Exam Board Scope**
 > - **Primary Curriculum & Topic Matrix**: **AQA A-Level Maths (7357)** (Pure, Statistics, Mechanics).
-> - **Practice Questions & Resource Vault**: Includes both **AQA (7357)** and **Edexcel (9MA0)** question banks and resources, with a board filter (or "All Boards" mode) in the Worksheet Generator. The schema also remains extensible for OCR A, OCR MEI, and Further Maths.
+> - **Practice Questions & Resource Vault**: Cover AQA, Pearson Edexcel, OCR A, and OCR B (MEI) wherever the source archives contain A-Level Maths questions. Keep AS and legacy specifications identifiable and map their questions to the current curriculum where applicable. Give the Worksheet Generator a board filter and an all-boards option.
 
 > [!NOTE]
 > **Environment, Hosting & API Keys**
@@ -62,7 +69,7 @@ Initialize a Next.js (App Router, TypeScript, Tailwind CSS) project at `C:\Codin
 Core dependencies:
 - `next`, `react`, `react-dom`, `typescript`, `tailwindcss`
 - `@prisma/client`, `prisma` (SQLite)
-- `katex`, `rehype-katex`, `remark-math`, `react-markdown` (for rendering revision notes & AI-generated questions/mark schemes)
+- `katex`, `rehype-katex`, `remark-math`, `react-markdown` (for rendering question prompts, hints and worked solutions)
 - `@google/genai` (Google AI Studio / Gemini API)
 - `lucide-react` (icons)
 - `cheerio` (for parsing public resource index pages in the CLI ingestion tool)
@@ -80,23 +87,21 @@ Core relational models:
 
 ---
 
-### 2. Old MathsGenie-Style Topic Matrix & Learning Hub
+### 2. Topic Matrix & Question Practice
 
-A high-density, zero-clutter hub where every A-Level Maths topic is one click away from notes, videos, exam packs, textbook chapters, and progress tracking.
+The board and topic browser opens original publisher sheets first. Keep mastery and textbooks accessible throughout a study session.
 
 #### [NEW] [src/app/page.tsx](file:///C:/Coding_Projects/Revision-Web/src/app/page.tsx)
 - **Top Bar**: Exam board selector, search bar (Cmd+K style quick jump to any topic/formula), overall mastery progress bar, and quick links (`Topics`, `Past Papers`, `Textbooks`, `Worksheet Builder`, `Formula Booklet`).
 - **Module Tabs**: `Pure Year 1`, `Pure Year 2`, `Statistics`, `Mechanics` (plus `Flagged / Mistakes` filter).
-- **Topic Matrix Table** (inspired by classic MathsGenie):
-  - Columns: `Topic` | `Notes` | `Video` | `Exam Qs` | `Mark Scheme` | `Textbook` | `Mastery`
-  - Clicking `Mastery` cycles `Not Started -> Struggling -> Confident -> Mastered` with optimistic UI updates.
+- **Topic Matrix Table**: Topic, board, module, and mastery.
+- **Mastery**: Cycle Not started, Struggling, Confident, and Mastered.
 
 #### [NEW] [src/app/topics/[slug]/page.tsx](file:///C:/Coding_Projects/Revision-Web/src/app/topics/[slug]/page.tsx)
-- Dedicated topic study page featuring:
-  - **Interactive Revision Notes** (Markdown + KaTeX formulas + worked examples).
-  - **Linked Resources** (all scraped/imported PDFs & videos for this topic).
-  - **Linked Textbook Chapters** (one-click open in the Split-Screen PDF Viewer at the exact `startPage`).
-  - **"Practice This Topic"** button that launches a pre-filtered worksheet or AI question set for that topic.
+- **Original sheets** group publisher worksheets by topic. Distinguish separate answers, embedded schemes and papers covering several topics. Follow the originals with Starter, harder practice, answer checking and navigation to the next topic on the same board.
+- **Starter** groups original questions by method. Exponentials and Logarithms includes changing forms, solving equations, and linearising exponential and power graphs.
+- **Exam practice** shows KaTeX questions and reveals hints and mark schemes on request. Keep relevant question packs and linked textbook chapters accessible.
+- Use Apple Human Interface Guidelines for web accessibility, layout, typography, and feedback. Keep controls familiar and legible at compact and wide widths, with clear keyboard focus and system appearance support.
 
 ---
 
@@ -109,6 +114,7 @@ Solves the biggest annoyance in A-Level Maths revision: constantly alt-tabbing b
 - Protected by private session middleware if deployed remotely.
 
 #### [NEW] [src/app/vault/page.tsx](file:///C:/Coding_Projects/Revision-Web/src/app/vault/page.tsx) & [src/components/SplitPdfViewer.tsx](file:///C:/Coding_Projects/Revision-Web/src/components/SplitPdfViewer.tsx)
+- **Desktop textbook library**: List PDFs in the configured `TEXTBOOKS_DIR`, including the local Desktop `Revision_Textbooks` folder. Open them in the authenticated vault through the existing range-enabled file route. Store relative paths and leave the source PDFs in place. Use a read-only mount if running in a container.
 - **Textbook Uploader & Chapter Mapper**: Upload your PDFs, assign them to a module/board, and map chapters to topics with `startPage` / `endPage`.
 - **Split-Screen Viewer**:
   - Left pane: Question Paper / Textbook PDF (with page jump support `#page=42`).
@@ -119,21 +125,26 @@ Solves the biggest annoyance in A-Level Maths revision: constantly alt-tabbing b
 
 ### 4. Respectful Resource Scraper & Local Indexer
 
-A CLI pipeline to gather, organize, and deduplicate public revision links and downloadable PDFs into your local vault.
+Build a question-level catalogue covering every discoverable A-Level Maths question in the following public indexes and released past-paper archives. Include question packs and individual questions from full papers, with a source record and mark scheme or worked solution when available.
 
-#### [NEW] [scripts/ingest/index.ts](file:///C:/Coding_Projects/Revision-Web/scripts/ingest/index.ts)
-- Modular adapters (`adapters/pmt.ts`, `adapters/mathsgenie.ts`, `adapters/alevelmathsrevision.ts`) that:
-  1. Fetch public index pages respectfully (rate-limited, `User-Agent` identified, `robots.txt` checked).
-  2. Extract topic names, PDF links (Question Papers, Mark Schemes, Notes), and video links.
-  3. Match extracted topics to your canonical `Topic` table using fuzzy/keyword matching.
-  4. Optionally download PDFs to `./storage/resources/<source>/<topic>/` for offline/fast local access, storing attribution metadata and displaying a source disclaimer in the UI.
-- Also supports a **Local Folder Importer** (`npm run ingest:local -- ./path/to/pdfs`) to bulk-import any PDFs you already downloaded.
+- **PMT**: Include board-specific topic packs, legacy topic packs, and available paper indexes. Use the current [AQA topic directory](https://www.physicsandmathstutor.com/maths-revision/a-level-aqa/) as the AQA inventory. [Legacy A-Level Maths questions by topic](https://www.physicsandmathstutor.com/a-level-maths/past-paper-questions-by-topic/) · [Past papers](https://www.physicsandmathstutor.com/a-level-maths-papers/)
+- **Official past papers**: Inventory each released specification, exam series, and paper from the board archive. Pair papers with official mark schemes first. [AQA](https://www.aqa.org.uk/subjects/mathematics/a-level/mathematics-7357/assessment-resources) · [Pearson Edexcel](https://qualifications.pearson.com/en/qualifications/edexcel-a-levels/mathematics-2017.coursematerials.html) · [OCR A](https://www.ocr.org.uk/qualifications/as-a-level-gce/mathematics-a-h230-h240-from-2017/assessment/) · [OCR B (MEI)](https://www.ocr.org.uk/qualifications/as-a-level-gce/mathematics-b-mei-h630-h640-from-2017/assessment/)
+- **Old Maths Genie**: Index both the classic topic packs and the archived topic packs for the newer specification. Keep their specification labels distinct when mapping older modules to the current curriculum. [Legacy topic index](https://old.mathsgenie.co.uk/alevel.php) · [Archived topic index](https://www.old.mathsgenie.co.uk/newalevel2.php)
+- **ALevelMathsRevision.com**: Include categorized question sheets, available solutions, and full-paper listings. [Questions by topic](https://alevelmathsrevision.com/maths-categorised-exam-questions/) · [Past papers](https://alevelmathsrevision.com/past-papers/)
+
+#### Ingestion and question extraction
+
+1. Add source-specific adapters under `scripts/ingest/` and test them against saved fixtures. Enumerate the available indexes, track cursors, check `robots.txt` and source terms, identify the crawler, rate-limit requests, and honor retry headers. Use direct source links for material that can be linked. Download or extract question content for local use where permitted, including from authorized local imports via `npm run ingest:local -- ./path/to/pdfs`.
+2. Record the source page, document URL, origin board and specification when known, paper code, calendar year, exam series, question and part numbers, marks, and original PDF page references. Pair questions and mark schemes by stable paper and question identifiers where available. Preserve diagrams, tables, and mathematical layout through page references and permitted excerpts.
+3. Split full papers and topic packs into individual questions and tag questions or parts with one or more canonical topics. Track **curriculum year** (Year 1/AS, Year 2/A2, or both) separately from **exam year** and series. Keep legacy specification labels and mark unknown or low-confidence tags for review. Expose both year filters alongside topic, board, source, and paper.
+4. Deduplicate across sources using board, specification, series, paper code, and question number when known. Preserve distinct variants and every source attribution. Use document fingerprints and reviewed matches for packs with incomplete provenance. Make repeat imports safe.
+5. Publish a coverage report by source, specification, series, and paper. Reconcile it against index records and paper question counts. Report missing or blocked documents, question-boundary errors, unmatched mark schemes, and unclassified questions explicitly. Mark coverage complete only for reconciled sets. Surface attributed question links in topic pages and make eligible questions available to the worksheet builder.
 
 ---
 
 ### 5. Hybrid Worksheet Generator (Topic Filter + PDF Builder + Google Gemini AI)
 
-Combines deterministic exam-style question compilation with infinite AI-generated practice.
+The primary export uses the source-audited workflow in [prompt.md](prompt.md). Keep source IDs, page and question references, answer status and coverage evidence with each generated bank. Validate the automatic contents, diagrams and question-to-solution alignment before exposing a download. The optional builder below supports shorter custom practice sessions.
 
 #### [NEW] [src/app/worksheets/page.tsx](file:///C:/Coding_Projects/Revision-Web/src/app/worksheets/page.tsx)
 Two-tab or unified builder:
@@ -191,6 +202,7 @@ Two-tab or unified builder:
    - Test `/api/worksheets` creation & retrieval.
    - Test `/api/questions/generate` with a mocked `@google/genai` response to verify JSON schema parsing and LaTeX sanitization.
    - Test `/api/files/[...path]` path-traversal protection (ensuring `../` requests are rejected with `403`).
+   - Test source adapter pagination, question and mark-scheme matching, multi-topic mapping, both year filters, deduplication, repeat imports, and coverage gap reporting against fixtures.
 
 4. **Docker Container Smoke Test** (if Docker Desktop is running):
    ```bash

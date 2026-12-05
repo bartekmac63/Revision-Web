@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# A-Level Maths Revision Hub
 
-## Getting Started
+Practise AQA and Edexcel maths by topic and difficulty, check worked answers, and track mastery in a private, self-hosted workspace.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+If you already have a `.env` file, keep it and retain its `DATABASE_URL` to continue using your existing database.
+
+```sh
+npm ci
+cp -n .env.example .env
+npx prisma db push
+npx prisma db seed
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). Choose a board and topic to open original publisher PDFs and their available answers. Open practice and select **Starter** for short exercises by method, or choose an exam difficulty to browse the question bank. The seed provides 48 topics and 24 initial bank questions. You can rerun it while keeping existing progress.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Textbook vault
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open **Textbooks** from the dashboard or visit `/vault`. The vault lists PDFs in `storage/textbooks/` by default. To open PDFs directly from your Desktop folder, set `TEXTBOOKS_DIR` in the ignored `.env` file to the folder's absolute path and restart the app. Use the vault controls to open a book or read two PDFs side by side.
 
-## Learn More
+Set `SITE_PASSWORD` in `.env` before opening private textbooks on a network. For local-only access, start the app with `npm run dev -- --hostname 127.0.0.1`.
 
-To learn more about Next.js, take a look at the following resources:
+The file routes serve textbooks and resources at `/api/files/textbooks/<path>` and `/api/files/resources/<path>`, respectively.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Run `npm run check` for TypeScript, ESLint, Vitest, and the production build.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Comprehensive banks
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The planned generator uses the selected original worksheets and their page references to build a Section A, B1 and B2 bank with partially worked solutions. The generation brief and delivery milestones are in [prompt.md](prompt.md) and [implementation_plan.md](implementation_plan.md).
